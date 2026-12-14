@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 2 — Onboarding Wizard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 16px;
+      background: #f5f6fb; color: #17213b;
+      font: 16px Arial, sans-serif;
+    }
+    main {
+      max-width: 620px; margin: 32px auto; padding: 32px;
+      background: white; border: 1px solid #e5e7ef; border-radius: 18px;
+      box-shadow: 0 12px 40px #17213b12;
+    }
+    .tag { color: #3457d5; font-size: 12px; font-weight: bold; letter-spacing: 1px; }
+    h1 { margin: 10px 0; font-size: 30px; }
+    .muted { color: #758098; line-height: 1.6; }
+    .progress { height: 5px; margin: 22px 0; background: #eceef4; border-radius: 5px; }
+    #bar { height: 100%; width: 33.33%; background: #3457d5; border-radius: 5px; transition: width .2s; }
+    .steps { display: flex; justify-content: space-between; margin-bottom: 28px; color: #8790a2; font-size: 13px; }
+    .steps .active { color: #3457d5; font-weight: bold; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    label { display: block; margin: 18px 0; font-size: 14px; font-weight: bold; }
+    input:not([type=checkbox]):not([type=radio]), select {
+      display: block; width: 100%; height: 46px; margin-top: 8px; padding: 0 12px;
+      border: 1px solid #dce0e9; border-radius: 8px; background: white; font-size: 15px;
+    }
+    input:focus, select:focus { outline: 3px solid #3457d522; border-color: #3457d5; }
+    .choice { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid #e1e4ec; border-radius: 9px; }
+    .choice input { accent-color: #3457d5; }
+    .check { display: flex; align-items: flex-start; gap: 9px; font-weight: normal; line-height: 1.5; }
+    .error { min-height: 16px; color: #c43f43; font-size: 12px; font-weight: normal; }
+    .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; padding-top: 20px; border-top: 1px solid #eee; }
+    button { padding: 12px 17px; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    #back { background: white; color: #526078; }
+    #next { background: #3457d5; color: white; font-weight: bold; }
+    button:disabled { opacity: .4; cursor: default; }
+    #success { display: none; text-align: center; padding: 35px 0; }
+    @media (max-width: 520px) { main { margin: 5px auto; padding: 24px 20px; } h1 { font-size: 26px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="tag">WEEK 2 · ONBOARDING</div>
+  <h1 id="title">A little about you</h1>
+  <p class="muted">Complete the steps to set up your account. Your progress is saved in this page’s URL.</p>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="steps"><span class="active">01 About you</span><span>02 Your work</span><span>03 Preferences</span></div>
+
+  <form id="form" novalidate>
+    <section class="pane active">
+      <p class="muted">First, the essentials.</p>
+      <label>First name *
+        <input name="firstName" required minlength="2" autocomplete="given-name" placeholder="Alex">
+        <div class="error"></div>
+      </label>
+      <label>Last name *
+        <input name="lastName" required minlength="2" autocomplete="family-name" placeholder="Morgan">
+        <div class="error"></div>
+      </label>
+      <label>Email address *
+        <input name="email" required type="email" autocomplete="email" placeholder="you@example.com">
+        <div class="error"></div>
+      </label>
+      <label>Country or region *
+        <select name="country" required>
+          <option value="">Choose a country</option><option>Australia</option><option>Canada</option>
+          <option>India</option><option>Ireland</option><option>United Kingdom</option><option>United States</option>
+        </select>
+        <div class="error"></div>
+      </label>
+    </section>
+
+    <section class="pane">
+      <p class="muted">Tell us a little about what you do.</p>
+      <label>What best describes your work? *
+        <select name="role" required>
+          <option value="">Choose a role</option><option>Business owner</option>
+          <option>Freelancer</option><option>Employed</option><option>Student</option><option>Other</option>
+        </select>
+        <div class="error"></div>
+      </label>
+      <label>Company or organization
+        <input name="company" placeholder="Optional">
+        <div class="error"></div>
+      </label>
+      <label>Team size
+        <select name="team"><option value="">Select size</option><option>Just me</option><option>2–10</option><option>11–50</option><option>51+</option></select>
+      </label>
+      <label>Website
+        <input name="website" type="url" placeholder="https://example.com">
+        <div class="error"></div>
+      </label>
+    </section>
+
+    <section class="pane">
+      <p class="muted">Choose what you’d like to focus on first.</p>
+      <label>Your main goal *</label>
+      <label class="choice"><input type="radio" name="goal" value="Organize my finances"> Organize my finances</label>
+      <label class="choice"><input type="radio" name="goal" value="Grow my business"> Grow my business</label>
+      <label class="choice"><input type="radio" name="goal" value="Plan for the future"> Plan for the future</label>
+      <div class="error" id="goalError"></div>
+      <label class="check"><input type="checkbox" name="terms"> I agree to the Terms of Service and Privacy Policy. *</label>
+      <div class="error" id="termsError"></div>
+    </section>
+
+    <section id="success">
+      <h2>You’re all set, <span id="name"></span>!</h2>
+      <p class="muted">Your onboarding details have been saved.</p>
+      <button type="button" id="restart">Start again</button>
+    </section>
+
+    <div class="actions" id="actions">
+      <button type="button" id="back" disabled>← Back</button>
+      <button type="button" id="next">Continue →</button>
+    </div>
+  </form>
+</main>
+<script>
+  const form = document.querySelector("#form");
+  const panes = [...document.querySelectorAll(".pane")];
+  const stepLabels = [...document.querySelectorAll(".steps span")];
+  const titles = ["A little about you", "Your work, your way", "Make it yours"];
+  let step = Math.min(2, Math.max(0, Number(new URLSearchParams(location.search).get("step") || 0)));
+
+  function showStep() {
+    panes.forEach((pane, i) => pane.classList.toggle("active", i === step));
+    stepLabels.forEach((label, i) => {
+      label.classList.toggle("active", i === step);
+      label.style.color = i < step ? "#3457d5" : "";
+    });
+    document.querySelector("#title").textContent = titles[step];
+    document.querySelector("#bar").style.width = ((step + 1) / 3 * 100) + "%";
+    document.querySelector("#back").disabled = step === 0;
+    document.querySelector("#next").textContent = step === 2 ? "Finish setup ✓" : "Continue →";
+    const url = new URL(location.href);
+    url.searchParams.set("step", step);
+    history.replaceState({}, "", url);
+  }
+
+  function validate() {
+    let valid = true;
+    const pane = panes[step];
+    pane.querySelectorAll(".error").forEach(error => error.textContent = "");
+    pane.querySelectorAll("input.invalid, select.invalid").forEach(field => field.classList.remove("invalid"));
+
+    pane.querySelectorAll("input[required], select[required]").forEach(field => {
+      let message = "";
+      if (!field.value.trim()) message = "Please complete this field.";
+      else if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim())) message = "Enter a valid email address.";
+      else if (field.minLength > 0 && field.value.trim().length < field.minLength) message = "Enter at least 2 characters.";
+      if (message) {
+        valid = false;
+        field.classList.add("invalid");
+        field.parentElement.querySelector(".error").textContent = message;
+      }
+    });
+
+    if (step === 2) {
+      if (!pane.querySelector('input[name="goal"]:checked')) {
+        document.querySelector("#goalError").textContent = "Choose a goal to continue.";
+        valid = false;
+      }
+      if (!pane.querySelector('input[name="terms"]').checked) {
+        document.querySelector("#termsError").textContent = "Please accept the terms to continue.";
+        valid = false;
+      }
+    }
+    return valid;
+  }
+
+  document.querySelector("#next").addEventListener("click", () => {
+    if (!validate()) return;
+    if (step < 2) {
+      step++;
+      showStep();
+    } else {
+      document.querySelector("#name").textContent = form.elements.firstName.value;
+      panes.forEach(pane => pane.style.display = "none");
+      document.querySelector("#actions").style.display = "none";
+      document.querySelector("#success").style.display = "block";
+      history.replaceState({}, "", location.pathname + "?complete=true");
+    }
+  });
+
+  document.querySelector("#back").addEventListener("click", () => {
+    if (step > 0) { step--; showStep(); }
+  });
+
+  document.querySelector("#restart").addEventListener("click", () => {
+    form.reset();
+    document.querySelector("#success").style.display = "none";
+    document.querySelector("#actions").style.display = "flex";
+    panes.forEach(pane => pane.style.display = "");
+    step = 0;
+    showStep();
+  });
+
+  form.addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
+      event.preventDefault();
+      document.querySelector("#next").click();
+    }
+  });
+
+  showStep();
+</script>
+</body>
+</html>
